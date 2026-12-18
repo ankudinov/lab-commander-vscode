@@ -1,0 +1,15 @@
+---
+title: "Lab Commander command links"
+format: html
+---
+
+Add `workbench.action.terminal.new` to
+`labCommander.preview.allowedCommands` in User or Remote User Settings.
+Trust this workspace, then open this document with **Quarto: Preview** using
+the integrated VS Code preview.
+
+[Open a new terminal](command:workbench.action.terminal.new)
+
+The following link passes a terminal name as a JSON argument:
+
+[Open a named terminal](command:workbench.action.terminal.new?%5B%7B%22name%22%3A%22Lab%20Commander%22%7D%5D)

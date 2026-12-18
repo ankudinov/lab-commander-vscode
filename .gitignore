@@ -36,3 +36,7 @@ cEOSarm-lab-*
 /.codex/
 /AGENTS.md
 /.vscode/dev_vars.env
+
+# Local extension dependencies and packages.
+/node_modules/
+*.vsix

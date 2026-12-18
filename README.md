@@ -1,39 +1,64 @@
-# lab-commander-vscode
+# Lab Commander
 
-Lab Commander VSCode extension. This extension adds support for command URLs in Quarto preview and some useful lab features.
+Lab Commander runs explicitly allowed VS Code commands from links in Quarto's
+integrated preview.
 
-Until the required API is released on Quarto side, Quarto VSCode extension must be installed from the [correct branch](https://github.com/quarto-dev/quarto/tree/feat/preview-link-handler-api). Check the [corresponding PR](https://github.com/quarto-dev/quarto/pull/1260) for the details.
+## Requirements and installation
 
-## Development container
+Lab Commander requires VS Code 1.85 or later and the Quarto extension with the
+preview link-handler API from [PR #1260](https://github.com/quarto-dev/quarto/pull/1260).
+Until that API is released, use Quarto built from
+[`feat/preview-link-handler-api`](https://github.com/quarto-dev/quarto/tree/feat/preview-link-handler-api).
 
-The container includes Node.js 24, Zsh, code-server, the Quarto CLI, and the
-Quarto VS Code extension built from `feat/preview-link-handler-api`. The extension
-is installed for both desktop VS Code and browser-based code-server.
+Lab Commander is currently distributed as a local VSIX. Use **Extensions:
+Install from VSIX** in the Command Palette to install the package. See the
+[contributor guide](CONTRIBUTING.md) for building both extensions in the development
+container or packaging Lab Commander locally.
 
-Export the browser editor password in the host environment before starting:
+## Command links
 
-```sh
-export CODER_PASSWORD='your-password'
+In **User** or **Remote User** Settings, allow the exact command IDs you need:
+
+```json
+{
+  "labCommander.preview.allowedCommands": [
+    "workbench.action.terminal.new"
+  ]
+}
 ```
 
-Open this repository with **Dev Containers: Reopen in Container** in VS Code,
-or start it from the host with the Dev Container CLI:
+Trust your workspace, add a link such as this to a `.qmd` document, and open it
+with **Quarto: Preview** in the integrated editor preview:
 
-```sh
-devcontainer up --workspace-folder .
+```markdown
+[New terminal](command:workbench.action.terminal.new)
 ```
 
-Open <http://localhost:8080> for code-server and log in with `CODER_PASSWORD`.
-VS Code must inherit that variable from its launching environment.
-If it is unset, the container works in VS Code but code-server is skipped.
-Recreate the container after changing the password.
-Browser editor logs are available at `/tmp/code-server.log` inside the container.
+No commands are allowed by default. Workspace and Workspace Folder settings
+cannot grant permissions or override User grants. Permissions and workspace
+trust are checked on every invocation; command IDs match exactly.
 
-Closing the VS Code dev-container window stops the container. For a container
-started from the CLI or left running in the background, run `make stop` on the
-host. With Podman, you can also use `make stop DOCKER=podman`.
+To pass arguments, append a percent-encoded JSON array after `?`. For example:
 
-The first build downloads and compiles Quarto. Extension updates are disabled
-in both editors to preserve the branch build; rebuild without cache to pick up
-new commits. Its source revision is recorded in
-`/usr/local/share/quarto-extension/quarto-revision` inside the container.
+```markdown
+[Named terminal](command:workbench.action.terminal.new?%5B%7B%22name%22%3A%22Lab%22%7D%5D)
+```
+
+Generate the query with `encodeURIComponent(JSON.stringify(args))`. Quarto
+already decodes it into a VS Code URI; Lab Commander parses it once, preserving
+literal percent sequences and plus signs. An absent or empty query passes no
+arguments. Authorities, nonempty fragments, and non-array arguments are rejected.
+Top-level serialized URI objects (`$mid: 1`) and objects containing only standard
+URI fields including `scheme` and `path` are revived as `vscode.Uri` instances.
+Nested objects and command sequences are passed through unchanged.
+
+Allowed commands receive unrestricted arguments and may have broad effects.
+Allowing `runCommands` also permits its nested command sequences without
+separate grants. Preview document scripts can invoke links without a click;
+only allow commands for documents you trust. Errors use fixed messages without
+including argument values.
+
+## Limitations
+
+Links work in the VSCode integrated Quarto preview only.
+Only one extension can handle the `command` scheme in Quarto; disable other Quarto command-link helpers (if any) before using Lab Commander.

@@ -8,6 +8,14 @@ RUN git rev-parse HEAD > /tmp/quarto-revision && \
 # The prepublish hook builds the extension and its workspace dependencies.
 RUN cd apps/vscode && npx --no vsce package --out /tmp/quarto.vsix
 
+FROM node:24-bookworm AS lab-commander-build
+WORKDIR /src/lab-commander
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY extension.js README.md LICENSE .vscodeignore ./
+COPY test ./test
+RUN npm test && npm run package -- --out /tmp/lab-commander.vsix
+
 FROM mcr.microsoft.com/devcontainers/javascript-node:24-bookworm
 
 USER root
@@ -34,6 +42,7 @@ RUN arch="$(dpkg --print-architecture)" && \
     quarto --version
 
 COPY --from=quarto-build /tmp/quarto.vsix /tmp/quarto-revision /usr/local/share/quarto-extension/
+COPY --from=lab-commander-build /tmp/lab-commander.vsix /usr/local/share/lab-commander/
 COPY --chown=node:node .devcontainer/settings.json /home/node/.local/share/code-server/User/settings.json
 COPY --chown=node:node .devcontainer/settings.json /home/node/.vscode-server/data/Machine/settings.json
 
@@ -41,8 +50,11 @@ ENV SHELL=/usr/bin/zsh
 USER node
 # Both editors use the same branch-built extension, without a Marketplace install.
 RUN code-server --install-extension /usr/local/share/quarto-extension/quarto.vsix --force && \
+    code-server --install-extension /usr/local/share/lab-commander/lab-commander.vsix --force && \
     code-server --extensions-dir /home/node/.vscode-server/extensions \
-      --install-extension /usr/local/share/quarto-extension/quarto.vsix --force
+      --install-extension /usr/local/share/quarto-extension/quarto.vsix --force && \
+    code-server --extensions-dir /home/node/.vscode-server/extensions \
+      --install-extension /usr/local/share/lab-commander/lab-commander.vsix --force
 
 RUN code-server --install-extension openai.chatgpt --force
 

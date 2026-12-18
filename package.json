@@ -1,0 +1,53 @@
+{
+  "name": "lab-commander",
+  "displayName": "Lab Commander",
+  "description": "Run explicitly allowed VS Code commands from Markdown links in Quarto preview.",
+  "version": "0.1.0",
+  "publisher": "lab-commander",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ankudinov/lab-commander-vscode.git"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["Other"],
+  "main": "./extension.js",
+  "extensionKind": ["workspace"],
+  "extensionDependencies": ["quarto.quarto"],
+  "activationEvents": ["onStartupFinished"],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Command links require a trusted workspace."
+    },
+    "virtualWorkspaces": false
+  },
+  "scripts": {
+    "test": "node --test",
+    "package": "vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "4.1.1",
+    "vscode-uri": "3.2.0"
+  },
+  "contributes": {
+    "configuration": {
+      "title": "Lab Commander Quarto Preview",
+      "properties": {
+        "labCommander.preview.allowedCommands": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^\\S+$"
+          },
+          "default": [],
+          "scope": "window",
+          "markdownDescription": "Exact command IDs allowed in Quarto preview links. Set in User or Remote User Settings; Workspace and Workspace Folder values are ignored. Requires a trusted workspace. Arguments are unrestricted. Allowing `runCommands` permits its nested command sequences without separate grants."
+        }
+      }
+    }
+  }
+}

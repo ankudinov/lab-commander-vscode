@@ -3,3 +3,11 @@
 !.devcontainer/Dockerfile
 !.devcontainer/entrypoint
 !.devcontainer/settings.json
+!package.json
+!package-lock.json
+!extension.js
+!.vscodeignore
+!README.md
+!LICENSE
+!test
+!test/**
