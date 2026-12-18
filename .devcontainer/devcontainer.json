@@ -1,0 +1,27 @@
+{
+  "name": "Lab Commander",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": ".."
+  },
+  "remoteUser": "node",
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspaces/lab-commander-vscode,type=bind",
+  "workspaceFolder": "/workspaces/lab-commander-vscode",
+  "overrideCommand": false,
+  "init": true,
+  "shutdownAction": "stopContainer",
+  "containerEnv": {
+    "PASSWORD": "${localEnv:CODER_PASSWORD}",
+    "CODEX_HOME": "/workspaces/lab-commander-vscode/.codex"
+  },
+  "appPort": ["127.0.0.1:8080:8080"],
+  "runArgs": [
+    "--env-file",
+    "${localWorkspaceFolder}/.vscode/dev_vars.env"
+  ],
+  "customizations": {
+    "vscode": {
+      "extensions": ["openai.chatgpt"]
+    }
+  }
+}

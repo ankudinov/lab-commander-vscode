@@ -1,0 +1,5 @@
+{
+  "terminal.integrated.defaultProfile.linux": "zsh",
+  "extensions.autoUpdate": false,
+  "extensions.autoCheckUpdates": false
+}

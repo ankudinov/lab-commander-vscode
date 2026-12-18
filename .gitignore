@@ -31,3 +31,8 @@ avd_inventory/config_backup/
 # gitignore downloaded cEOS-lab images
 cEOS-lab-*
 cEOSarm-lab-*
+
+# ignore AI stuff
+/.codex/
+/AGENTS.md
+/.vscode/dev_vars.env

@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ -n "${PASSWORD:-}" ]]; then
+    nohup code-server --bind-addr 0.0.0.0:8080 --auth password --disable-telemetry \
+        "$PWD" > /tmp/code-server.log 2>&1 < /dev/null &
+else
+    echo "code-server skipped: export CODER_PASSWORD on the host and recreate the container to enable it." >&2
+fi
+
+exec "$@"
