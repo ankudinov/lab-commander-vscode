@@ -79,6 +79,10 @@ ownership before a future Marketplace release.
 
 ## Manual testing
 
+For a disposable SSH target with an EOS-style prompt and canned command replies,
+see [the EOS mock](examples/eos-mock/README.md). It can run as a separate container
+or a small Python app in this local development workspace.
+
 The example at [examples/command-links.qmd](examples/command-links.qmd) stays in
 this repository for manual testing. Open it from the workspace; it is excluded
 from the container build context and the VSIX.

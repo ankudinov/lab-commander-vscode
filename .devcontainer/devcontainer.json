@@ -4,6 +4,12 @@
     "dockerfile": "Dockerfile",
     "context": ".."
   },
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {
+      "moby": true,
+      "dockerDashComposeVersion": "v2"
+    }
+  },
   "remoteUser": "node",
   "workspaceMount": "source=${localWorkspaceFolder},target=/workspaces/lab-commander-vscode,type=bind",
   "workspaceFolder": "/workspaces/lab-commander-vscode",
