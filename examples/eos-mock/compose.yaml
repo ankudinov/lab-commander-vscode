@@ -1,0 +1,44 @@
+x-eos-mock: &eos-mock
+  build: .
+  read_only: true
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  sysctls:
+    # Allow the unprivileged mock process to bind port 22 in its own namespace.
+    net.ipv4.ip_unprivileged_port_start: "0"
+
+services:
+  eos1:
+    <<: *eos-mock
+    hostname: eos1
+    command: ["python", "server.py", "--host", "0.0.0.0", "--port", "22", "--hostname", "eos1"]
+    networks:
+      lab:
+        ipv4_address: 10.127.127.1
+  eos2:
+    <<: *eos-mock
+    hostname: eos2
+    command: ["python", "server.py", "--host", "0.0.0.0", "--port", "22", "--hostname", "eos2"]
+    networks:
+      lab:
+        ipv4_address: 10.127.127.2
+  eos3:
+    <<: *eos-mock
+    hostname: eos3
+    command: ["python", "server.py", "--host", "0.0.0.0", "--port", "22", "--hostname", "eos3"]
+    networks:
+      lab:
+        ipv4_address: 10.127.127.3
+
+networks:
+  lab:
+    name: lab-commander-eos-mock
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.127.127.0/24
+          # Docker otherwise commonly assigns .1 to the bridge gateway.
+          gateway: 10.127.127.254
