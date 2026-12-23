@@ -10,6 +10,7 @@ the integrated VS Code preview.
 
 [Open a new terminal](command:workbench.action.terminal.new)
 
-The following link passes a terminal name as a JSON argument:
+The following link passes `[{"config":{"name":"Lab Commander"}}]` as its
+arguments. VS Code's terminal command expects the name inside `config`:
 
-[Open a named terminal](command:workbench.action.terminal.new?%5B%7B%22name%22%3A%22Lab%20Commander%22%7D%5D)
+[Open a named terminal](command:workbench.action.terminal.new?%5B%7B%22config%22%3A%7B%22name%22%3A%22Lab%20Commander%22%7D%7D%5D)

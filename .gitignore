@@ -40,3 +40,6 @@ cEOSarm-lab-*
 # Local extension dependencies and packages.
 /node_modules/
 *.vsix
+
+# ignore Quarto generated HTMLs
+examples/**/*.html

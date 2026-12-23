@@ -38,10 +38,11 @@ No commands are allowed by default. Workspace and Workspace Folder settings
 cannot grant permissions or override User grants. Permissions and workspace
 trust are checked on every invocation; command IDs match exactly.
 
-To pass arguments, append a percent-encoded JSON array after `?`. For example:
+To pass arguments, append a percent-encoded JSON array after `?`. For example,
+the terminal command accepts `[{"config":{"name":"Lab Commander"}}]`:
 
 ```markdown
-[Named terminal](command:workbench.action.terminal.new?%5B%7B%22name%22%3A%22Lab%22%7D%5D)
+[Named terminal](command:workbench.action.terminal.new?%5B%7B%22config%22%3A%7B%22name%22%3A%22Lab%20Commander%22%7D%7D%5D)
 ```
 
 Generate the query with `encodeURIComponent(JSON.stringify(args))`. Quarto
