@@ -44,7 +44,12 @@ class SSHTests(unittest.IsolatedAsyncioTestCase):
     async def test_interactive_modes_and_session_isolation(self):
         async with self.connect() as connection:
             async with connection.create_process(term_type="vt100") as process:
-                await expect(process, "eos-mock> ")
+                login = await expect(process, "eos-mock> ")
+                self.assertIn("synthetic responses only.", login)
+                self.assertNotIn("\x1b[", login)
+                process.stdin.write("clear\n")
+                cleared = await expect(process, "eos-mock> ")
+                self.assertIn("\x1b[2J\x1b[3J\x1b[Heos-mock> ", cleared)
                 for command, expected in (
                     ("enable", "eos-mock# "),
                     ("configure terminal", "eos-mock(config)# "),
@@ -60,6 +65,18 @@ class SSHTests(unittest.IsolatedAsyncioTestCase):
                 await expect(fresh, "eos-mock> ")
                 fresh.stdin.write("exit\n")
                 await asyncio.wait_for(fresh.wait_closed(), timeout=5)
+
+    async def test_remote_clear_command_keeps_pty_interactive(self):
+        async with self.connect() as connection:
+            cleared = await connection.run("clear", check=True, timeout=5)
+            self.assertEqual(cleared.stdout, "\x1b[2J\x1b[3J\x1b[H")
+            async with connection.create_process("clear", term_type="vt100") as process:
+                login = await expect(process, "eos-mock> ")
+                self.assertEqual(login, "\x1b[2J\x1b[3J\x1b[Heos-mock> ")
+                process.stdin.write("show hostname\n")
+                await expect(process, "Hostname: eos-mock")
+                process.stdin.write("logout\n")
+                await asyncio.wait_for(process.wait_closed(), timeout=5)
 
     async def test_wrong_password_is_rejected(self):
         with self.assertRaises(asyncssh.PermissionDenied):

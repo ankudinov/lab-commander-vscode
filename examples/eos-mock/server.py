@@ -37,6 +37,9 @@ class CLI:
         command = " ".join(command.strip().lower().split())
         if not command:
             return "", False
+        if command == "clear":
+            # Clear the display and scrollback only when the client requests it.
+            return "\x1b[2J\x1b[3J\x1b[H", False
         if command in ("quit", "logout"):
             return "", True
         if command == "exit":
@@ -86,12 +89,14 @@ class CLI:
 async def handle_session(process, hostname="eos-mock"):
     cli = CLI(hostname)
     if process.command is not None:
-        response, _ = cli.run(process.command)
+        response, close = cli.run(process.command)
         process.stdout.write(response)
-        process.exit(0)
-        return
-
-    process.stdout.write("EOS mock: synthetic responses only.\n")
+        # A PTY exec request runs an initial CLI command, then stays interactive.
+        if not process.term_type or close:
+            process.exit(0)
+            return
+    else:
+        process.stdout.write("EOS mock: synthetic responses only.\n")
     try:
         while True:
             process.stdout.write(cli.prompt)
