@@ -39,12 +39,12 @@ ENV SHELL=/usr/bin/zsh
 USER node
 # code-server installs the latest stable Quarto from Open VSX.
 # Desktop VS Code installs Quarto from Marketplace via devcontainer.json;
-# skip dependency installation when preloading its local Lab Commander VSIX.
+# copy only Lab Commander into its extension directory to avoid fetching Quarto.
 RUN code-server --install-extension quarto.quarto --force && \
     code-server --install-extension /usr/local/share/lab-commander/lab-commander.vsix --force && \
-    code-server --extensions-dir /home/node/.vscode-server/extensions \
-      --install-extension /usr/local/share/lab-commander/lab-commander.vsix \
-      --do-not-include-pack-dependencies --force
+    mkdir -p /home/node/.vscode-server/extensions && \
+    cp -a /home/node/.local/share/code-server/extensions/lab-commander.lab-commander-* \
+      /home/node/.vscode-server/extensions/
 
 RUN code-server --install-extension openai.chatgpt --force
 
