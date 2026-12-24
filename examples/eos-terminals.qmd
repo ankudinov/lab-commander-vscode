@@ -22,7 +22,7 @@ trusted documents.
 ::: {.terminal-toggle}
 [Open terminals][eos-terminal-layout]{.terminal-open-action hidden="hidden"}
 
-<button type="button" class="btn btn-primary" data-terminal-toggle data-terminal-label="Shell and 2× SSH" aria-pressed="false">Shell and 2× SSH</button>
+<button type="button" class="btn btn-primary" data-terminal-toggle data-terminal-label="Open terminals" aria-pressed="false">Shell and 2× SSH</button>
 :::
 
 [Close terminals][close-terminal-layout]{#terminal-close-action hidden="hidden"}
