@@ -43,10 +43,54 @@ a confirmation dialog.
 The SSH commands use `StrictHostKeyChecking=no` and discard known-host entries
 for these disposable local mocks. Each launch generates a new host key.
 
+## Command snippets
+
+Open the terminals above and wait for both SSH prompts before running these
+snippets. Keep the shell, eos1, and eos2 in their original editor groups.
+Each button sends the displayed commands in order and returns focus to the preview.
+
+:::: {.border .rounded .p-3 .mt-3 .mb-3}
+**Shell snippet**
+
+::: {.grid .align-items-start}
+::: {.g-col-9}
+```{.bash #shell-snippet}
+whoami
+pwd
+ls
+```
+:::
+::: {.g-col-3 .text-end}
+[Run in shell][run-shell-snippet]{.btn .btn-primary}
+:::
+:::
+::::
+
+:::: {.border .rounded .p-3 .mb-3}
+**EOS snippet**
+
+::: {.grid .align-items-start}
+::: {.g-col-9}
+```{.text #eos-snippet}
+enable
+show version
+show running-config
+```
+:::
+::: {.g-col-3 .text-end}
+[Run on eos1 and eos2][run-eos-snippet]{.btn .btn-primary}
+:::
+:::
+::::
+
 <!-- Terminal command viewColumn indexes start at 0; the three right groups are 1, 2, 3. -->
 <!-- Gather existing tabs before creating three terminal groups beside the preview. -->
 [eos-terminal-layout]: command:runCommands?%5B%7B%22commands%22%3A%5B%22workbench.action.joinAllGroups%22%2C%7B%22command%22%3A%22vscode.setEditorLayout%22%2C%22args%22%3A%7B%22orientation%22%3A0%2C%22groups%22%3A%5B%7B%22size%22%3A0.666667%7D%2C%7B%22size%22%3A0.333333%2C%22groups%22%3A%5B%7B%22size%22%3A0.333333%7D%2C%7B%22size%22%3A0.333333%7D%2C%7B%22size%22%3A0.333334%7D%5D%7D%5D%7D%7D%2C%7B%22command%22%3A%22workbench.action.createTerminalEditor%22%2C%22args%22%3A%7B%22config%22%3A%7B%22name%22%3A%22Lab%20shell%22%7D%2C%22location%22%3A%7B%22viewColumn%22%3A1%7D%7D%7D%2C%7B%22command%22%3A%22workbench.action.createTerminalEditor%22%2C%22args%22%3A%7B%22config%22%3A%7B%22name%22%3A%22SSH%20lab%40eos1%22%7D%2C%22location%22%3A%7B%22viewColumn%22%3A2%7D%7D%7D%2C%7B%22command%22%3A%22workbench.action.terminal.sendSequence%22%2C%22args%22%3A%7B%22text%22%3A%22sshpass%20-p%20lab%20ssh%20-F%20none%20-o%20UserKnownHostsFile%3D%2Fdev%2Fnull%20-o%20GlobalKnownHostsFile%3D%2Fdev%2Fnull%20-o%20StrictHostKeyChecking%3Dno%20-o%20PubkeyAuthentication%3Dno%20-o%20IdentityAgent%3Dnone%20-t%20lab%40eos1%20clear%5Cr%22%7D%7D%2C%7B%22command%22%3A%22workbench.action.createTerminalEditor%22%2C%22args%22%3A%7B%22config%22%3A%7B%22name%22%3A%22SSH%20lab%40eos2%22%7D%2C%22location%22%3A%7B%22viewColumn%22%3A3%7D%7D%7D%2C%7B%22command%22%3A%22workbench.action.terminal.sendSequence%22%2C%22args%22%3A%7B%22text%22%3A%22sshpass%20-p%20lab%20ssh%20-F%20none%20-o%20UserKnownHostsFile%3D%2Fdev%2Fnull%20-o%20GlobalKnownHostsFile%3D%2Fdev%2Fnull%20-o%20StrictHostKeyChecking%3Dno%20-o%20PubkeyAuthentication%3Dno%20-o%20IdentityAgent%3Dnone%20-t%20lab%40eos2%20clear%5Cr%22%7D%7D%2C%22workbench.action.focusFirstEditorGroup%22%5D%7D%5D
 [close-terminal-layout]: command:runCommands?%5B%7B%22commands%22%3A%5B%22workbench.action.focusFirstEditorGroup%22%2C%22workbench.action.closeEditorsInOtherGroups%22%2C%7B%22command%22%3A%22vscode.setEditorLayout%22%2C%22args%22%3A%7B%22groups%22%3A%5B%7B%7D%5D%7D%7D%5D%7D%5D
+
+<!-- Focus the original terminal groups, send each snippet, then return to the preview. -->
+[run-shell-snippet]: command:runCommands?%5B%7B%22commands%22%3A%5B%22workbench.action.focusSecondEditorGroup%22%2C%7B%22command%22%3A%22workbench.action.terminal.sendSequence%22%2C%22args%22%3A%7B%22text%22%3A%22whoami%5Crpwd%5Crls%5Cr%22%7D%7D%2C%22workbench.action.focusFirstEditorGroup%22%5D%7D%5D
+[run-eos-snippet]: command:runCommands?%5B%7B%22commands%22%3A%5B%22workbench.action.focusThirdEditorGroup%22%2C%7B%22command%22%3A%22workbench.action.terminal.sendSequence%22%2C%22args%22%3A%7B%22text%22%3A%22enable%5Crshow%20version%5Crshow%20running-config%5Cr%22%7D%7D%2C%22workbench.action.focusFourthEditorGroup%22%2C%7B%22command%22%3A%22workbench.action.terminal.sendSequence%22%2C%22args%22%3A%7B%22text%22%3A%22enable%5Crshow%20version%5Crshow%20running-config%5Cr%22%7D%7D%2C%22workbench.action.focusFirstEditorGroup%22%5D%7D%5D
 
 <script>
 (() => {
