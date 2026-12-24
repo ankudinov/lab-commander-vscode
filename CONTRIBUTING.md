@@ -16,15 +16,15 @@ Use Quarto extension 1.142.0 or later. It registers the
 ## Development container
 
 The container includes Node.js 24, Zsh, code-server, and the Quarto CLI.
-Desktop VS Code installs the latest stable Quarto extension from Marketplace
-when attaching, through `customizations.vscode.extensions` in `devcontainer.json`.
-Browser-based code-server installs the latest stable Quarto from Open VSX
-during image build.
+The image preloads the latest stable Quarto extension from Open VSX for both
+desktop VS Code and browser-based code-server. Desktop VS Code also requests
+Quarto from Marketplace when attaching, through
+`customizations.vscode.extensions` in `devcontainer.json`.
 
 The image build tests and packages Lab Commander from this repository and installs
-its local VSIX for both editors. The desktop copy skips dependency installation
-so Quarto comes from Marketplace when attaching. No Lab Commander Marketplace
-publication is needed. Its VSIX is stored at
+its local VSIX for both editors. Both extension directories use the extension
+installer so the extensions are registered in their profiles. No Lab Commander
+Marketplace publication is needed. Its VSIX is stored at
 `/usr/local/share/lab-commander/lab-commander.vsix` in the image.
 
 Export the browser editor password in the host environment before starting:
