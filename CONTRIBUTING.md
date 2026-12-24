@@ -8,17 +8,23 @@ and its development container.
 
 Lab Commander builds on the
 [playground prototype](https://github.com/ankudinov/lab-commander-playground/tree/quarto-1260-test/extensions/quarto-command-links).
-It uses Quarto's `registerPreviewLinkCustomHandler` API from
-[PR #1260](https://github.com/quarto-dev/quarto/pull/1260). It registers the
+It uses Quarto's `registerPreviewLinkCustomHandler` API, released in Quarto
+extension 1.141.0 via [PR #1260](https://github.com/quarto-dev/quarto/pull/1260).
+Use Quarto extension 1.142.0 or later. It registers the
 `command` scheme at editor startup and disposes the registration when unloaded.
 
 ## Development container
 
-The container includes Node.js 24, Zsh, code-server, the Quarto CLI, and the
-Quarto VS Code extension built from `feat/preview-link-handler-api`. It also tests
-and packages Lab Commander from this local repository. Both extensions are
-installed for desktop VS Code and browser-based code-server during image build;
-no Marketplace publication is needed. Lab Commander's VSIX is stored at
+The container includes Node.js 24, Zsh, code-server, and the Quarto CLI.
+Desktop VS Code installs the latest stable Quarto extension from Marketplace
+when attaching, through `customizations.vscode.extensions` in `devcontainer.json`.
+Browser-based code-server installs the latest stable Quarto from Open VSX
+during image build.
+
+The image build tests and packages Lab Commander from this repository and installs
+its local VSIX for both editors. The desktop copy skips dependency installation
+so Quarto comes from Marketplace when attaching. No Lab Commander Marketplace
+publication is needed. Its VSIX is stored at
 `/usr/local/share/lab-commander/lab-commander.vsix` in the image.
 
 Export the browser editor password in the host environment before starting:
@@ -44,13 +50,9 @@ Closing the VS Code dev-container window stops the container. For a container
 started from the CLI or left running in the background, run `make stop` on the
 host. With Podman, you can also use `make stop DOCKER=podman`.
 
-The first build downloads and compiles Quarto. Extension updates are disabled
-in both editors to preserve the branch build; rebuild without cache to pick up
-new commits. Its source revision is recorded in
-`/usr/local/share/quarto-extension/quarto-revision` inside the container.
 
 Rebuild the development container after changing Lab Commander source. Its
-separate build stage reuses the Quarto build cache.
+separate build stage packages the local VSIX without compiling Quarto.
 
 ## Local development and packaging
 
@@ -87,8 +89,8 @@ The example at [examples/command-links.qmd](examples/command-links.qmd) stays in
 this repository for manual testing. Open it from the workspace; it is excluded
 from the container build context and the VSIX.
 
-1. Use the development container or install compatible Quarto and Lab Commander
-   VSIX packages in your development editor.
+1. Use the development container, or install Quarto 1.142.0 or later from your
+   editor's extension store and the Lab Commander VSIX in your development editor.
 2. Trust this development workspace. Desktop VS Code requires a one-time trust
    choice; the container's code-server starts with workspace trust disabled.
 3. Add `workbench.action.terminal.new` to

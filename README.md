@@ -5,15 +5,16 @@ integrated preview.
 
 ## Requirements and installation
 
-Lab Commander requires VS Code 1.85 or later and the Quarto extension with the
-preview link-handler API from [PR #1260](https://github.com/quarto-dev/quarto/pull/1260).
-Until that API is released, use Quarto built from
-[`feat/preview-link-handler-api`](https://github.com/quarto-dev/quarto/tree/feat/preview-link-handler-api).
+Lab Commander requires VS Code 1.101 or later and the Quarto extension 1.142.0
+or later. Install the latest stable `quarto.quarto` release from the
+[VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=quarto.quarto)
+or [Open VSX](https://open-vsx.org/extension/quarto/quarto).
+The preview link-handler API was released in Quarto extension 1.141.0.
 
 Lab Commander is currently distributed as a local VSIX. Use **Extensions:
 Install from VSIX** in the Command Palette to install the package. See the
-[contributor guide](CONTRIBUTING.md) for building both extensions in the development
-container or packaging Lab Commander locally.
+[contributor guide](CONTRIBUTING.md) for the development container or packaging
+Lab Commander locally.
 
 ## Command links
 

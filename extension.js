@@ -157,15 +157,15 @@ async function activate(context) {
     );
     return;
   }
-  // Quarto's API from PR #1260 exposes this registration function. Optional
+  // Quarto 1.141.0 and later expose this registration function. Optional
   // chaining (?.) returns undefined if no API object is available, so the check
   // below can report the missing requirement without throwing an exception.
   const register = api?.registerPreviewLinkCustomHandler;
-  // An installed Quarto release may not include this API yet. Explain the
+  // An older Quarto release may not include this API. Explain the
   // missing requirement and stop activation before trying to register it.
   if (typeof register !== "function") {
     void vscode.window.showErrorMessage(
-      "Lab Commander requires Quarto's preview link-handler API from PR #1260. Rebuild the development container with the required Quarto branch."
+      "Lab Commander requires Quarto's preview link-handler API. Update the Quarto extension to version 1.142.0 or later from your editor's extension store."
     );
     return;
   }
