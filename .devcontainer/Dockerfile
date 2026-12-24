@@ -27,7 +27,7 @@ RUN arch="$(dpkg --print-architecture)" && \
       "https://github.com/coder/code-server/releases/download/v${CODE_SERVER_VERSION}/code-server_${CODE_SERVER_VERSION}_${arch}.deb" \
       -o /tmp/code-server.deb && \
     apt-get update && \
-    apt-get install -y --no-install-recommends /tmp/code-server.deb && \
+    apt-get install -y --no-install-recommends /tmp/code-server.deb sshpass && \
     rm -rf /var/lib/apt/lists/* /tmp/code-server.deb && \
     chsh -s /usr/bin/zsh node
 

@@ -43,3 +43,5 @@ cEOSarm-lab-*
 
 # ignore Quarto generated HTMLs
 examples/**/*.html
+
+.gitignored

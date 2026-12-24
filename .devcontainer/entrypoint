@@ -9,4 +9,26 @@ else
     echo "code-server skipped: export CODER_PASSWORD on the host and recreate the container to enable it." >&2
 fi
 
+# Add the local mock names without duplicating entries on container restarts.
+for index in 1 2 3; do
+    mapping="10.127.127.${index} eos${index}"
+    if ! grep -Fqx "$mapping" /etc/hosts; then
+        printf '%s\n' "$mapping" | sudo tee -a /etc/hosts > /dev/null
+    fi
+done
+
+# The Docker-in-Docker feature starts the daemon before this entrypoint.
+for attempt in {1..30}; do
+    if docker info > /dev/null 2>&1; then
+        break
+    fi
+    if (( attempt == 30 )); then
+        echo "EOS mock startup failed: Docker did not become ready." >&2
+        exit 1
+    fi
+    sleep 1
+done
+
+docker compose -f /workspaces/lab-commander-vscode/examples/eos-mock/compose.yaml up --build -d
+
 exec "$@"
