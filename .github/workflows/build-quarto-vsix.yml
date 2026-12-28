@@ -1,0 +1,83 @@
+name: Build Quarto VSIX
+run-name: Quarto VSIX from ${{ inputs.source }} (${{ inputs.repository || 'quarto' }})
+
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: 'GitHub owner:branch (for example, quarto-dev:main)'
+        required: true
+        type: string
+        default: quarto-dev:main
+      repository:
+        description: Repository name under that owner
+        required: false
+        type: string
+        default: quarto
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Quarto extension
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Validate fork and branch
+        id: source
+        env:
+          FORK_SOURCE: ${{ inputs.source }}
+          FORK_REPOSITORY: ${{ inputs.repository }}
+        run: |
+          if [[ ! "$FORK_SOURCE" =~ ^([a-zA-Z0-9][a-zA-Z0-9-]{0,38}):(.+)$ ]]; then
+            echo "::error::Source must use the format owner:branch."
+            exit 1
+          fi
+          owner="${BASH_REMATCH[1]}"
+          branch="${BASH_REMATCH[2]}"
+          repository="${FORK_REPOSITORY:-quarto}"
+          if [[ ! "$repository" =~ ^[a-zA-Z0-9_.-]{1,100}$ || "$repository" == "." || "$repository" == ".." ]]; then
+            echo "::error::Repository must be a repository name without an owner or URL."
+            exit 1
+          fi
+          if ! git check-ref-format "refs/heads/$branch"; then
+            echo "::error::Source must contain a valid Git branch name."
+            exit 1
+          fi
+          echo "repository=$owner/$repository" >> "$GITHUB_OUTPUT"
+          echo "ref=refs/heads/$branch" >> "$GITHUB_OUTPUT"
+
+      - name: Check out Quarto fork
+        id: checkout
+        uses: actions/checkout@v6
+        with:
+          repository: ${{ steps.source.outputs.repository }}
+          ref: ${{ steps.source.outputs.ref }}
+          path: quarto
+          persist-credentials: false
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Install Quarto dependencies
+        working-directory: quarto
+        run: npm ci
+
+      - name: Build and package Quarto extension
+        working-directory: quarto/apps/vscode
+        env:
+          SOURCE_COMMIT: ${{ steps.checkout.outputs.commit }}
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/dist"
+          npx --no vsce package --out "$GITHUB_WORKSPACE/dist/quarto-${SOURCE_COMMIT:0:12}.vsix"
+
+      - name: Upload VSIX
+        uses: actions/upload-artifact@v6
+        with:
+          name: quarto-vsix-${{ github.run_id }}-${{ github.run_attempt }}
+          path: dist/*.vsix
+          if-no-files-found: error
+          compression-level: 0
