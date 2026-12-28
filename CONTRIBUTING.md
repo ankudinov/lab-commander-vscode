@@ -79,6 +79,9 @@ The package command creates `lab-commander-0.1.0.vsix`. Install it with
 The `lab-commander` publisher is a local packaging identifier; confirm publisher
 ownership before a future Marketplace release.
 
+Packaging disables VSCE's relative-link rewriting to preserve the `command:`
+examples in README.md. Use absolute URLs for documentation links in the README.
+
 ## Manual testing
 
 For a disposable SSH target with an EOS-style prompt and canned command replies,

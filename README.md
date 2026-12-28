@@ -11,9 +11,11 @@ or later. Install the latest stable `quarto.quarto` release from the
 or [Open VSX](https://open-vsx.org/extension/quarto/quarto).
 The preview link-handler API was released in Quarto extension 1.141.0.
 
-Lab Commander is currently distributed as a local VSIX. Use **Extensions:
-Install from VSIX** in the Command Palette to install the package. See the
-[contributor guide](CONTRIBUTING.md) for the development container or packaging
+Download `labCommander-<release-tag>.vsix` from the
+[GitHub release assets](https://github.com/ankudinov/lab-commander-vscode/releases).
+Use **Extensions: Install from VSIX** in the Command Palette to install the
+package. See the
+[contributor guide](https://github.com/ankudinov/lab-commander-vscode/blob/HEAD/CONTRIBUTING.md) for the development container or packaging
 Lab Commander locally.
 
 ## Command links

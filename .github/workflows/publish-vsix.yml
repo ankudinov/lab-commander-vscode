@@ -1,25 +1,26 @@
 name: Publish VSIX
 
 on:
-  push:
-    branches: [master]
   release:
     types: [published]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
-  build:
-    name: Test and package extension
+  release:
+    name: Test, package and upload release VSIX
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    outputs:
-      filename: ${{ steps.package.outputs.filename }}
+    env:
+      RELEASE_TAG: ${{ github.event.release.tag_name }}
+      VSIX_FILENAME: labCommander-${{ github.event.release.tag_name }}.vsix
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: '24'
           cache: npm
@@ -28,46 +29,15 @@ jobs:
       - run: npm test
 
       - name: Package VSIX
-        id: package
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
-          filename="labCommander-dev.vsix"
-          if [[ "$EVENT_NAME" == "release" ]]; then
-            if [[ "$RELEASE_TAG" == */* ]]; then
-              echo "::error::Release tags must not contain '/' because the tag is used in the VSIX filename."
-              exit 1
-            fi
-            filename="labCommander-${RELEASE_TAG}.vsix"
+          if [[ "$RELEASE_TAG" == */* ]]; then
+            echo "::error::Release tags must not contain '/' because the tag is used in the VSIX filename."
+            exit 1
           fi
-          npm run package -- --out "$filename"
-          echo "filename=$filename" >> "$GITHUB_OUTPUT"
-
-      - name: Upload VSIX artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: ${{ steps.package.outputs.filename }}
-          path: ${{ steps.package.outputs.filename }}
-          if-no-files-found: error
-
-  release:
-    name: Attach VSIX to release
-    if: github.event_name == 'release'
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: ${{ needs.build.outputs.filename }}
+          npm run package -- --out "$VSIX_FILENAME"
 
       - name: Upload release asset
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
-          VSIX_FILENAME: ${{ needs.build.outputs.filename }}
         run: gh release upload -- "$RELEASE_TAG" "$VSIX_FILENAME"
